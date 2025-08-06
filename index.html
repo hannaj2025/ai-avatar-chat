@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>🌸 Avatar AI Chat 🌸</title>
+<style>
+    body {
+        font-family: 'Comic Sans MS', cursive;
+        background: url('bg.jpg') no-repeat center center fixed;
+        background-size: cover;
+        margin: 0;
+        padding: 0;
+    }
+    .chat-container {
+        width: 450px;
+        max-width: 95%;
+        background: white;
+        margin: 40px auto;
+        border-radius: 25px;
+        padding: 20px;
+        box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+    }
+    h2 {
+        text-align: center;
+        color: #ff69b4;
+    }
+    p {
+        text-align: center;
+        font-weight: bold;
+        color: #ff69b4;
+    }
+    .avatars {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 15px;
+        overflow-x: auto;
+        padding: 5px;
+    }
+    .avatars img {
+        width: 45px;
+        height: 45px;
+        border-radius: 50%;
+        border: 2px solid transparent;
+        cursor: pointer;
+        transition: transform 0.2s;
+        margin: 0 3px;
+    }
+    .avatars img.selected {
+        border: 2px solid hotpink;
+        transform: scale(1.1);
+    }
+    #chat {
+        background: #ffe6f2;
+        height: 300px;
+        overflow-y: auto;
+        border-radius: 15px;
+        padding: 10px;
+        margin-bottom: 10px;
+        font-size: 15px;
+    }
+    .message {
+        margin: 5px 0;
+        padding: 7px 10px;
+        border-radius: 10px;
+        max-width: 85%;
+    }
+    .message.user {
+        background: #d1ecff;
+        margin-left: auto;
+    }
+    .message.bot {
+        background: #fbe3ff;
+    }
+    .input-area {
+        display: flex;
+        gap: 5px;
+    }
+    #userInput {
+        flex: 1;
+        padding: 8px;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+    }
+    #sendBtn {
+        background: hotpink;
+        color: white;
+        border: none;
+        padding: 8px 15px;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+    #sendBtn:hover {
+        background: deeppink;
+    }
+</style>
+</head>
+<body>
+
+<div class="chat-container">
+    <h2>🌸 Avatar AI Chat 🌸</h2>
+    <p>Select Your Avatar</p>
+
+    <!-- ✅ Avatar Selection -->
+    <div class="avatars">
+        <img src="avatar1.png" data-name="Sofi 🌸" class="selected">
+        <img src="avatar2.png" data-name="Lina 🍀">
+        <img src="avatar3.png" data-name="Mira 🎀">
+        <img src="avatar4.png" data-name="Riko 🌼">
+        <img src="avatar5.png" data-name="Ava 🌙">
+        <img src="avatar6.png" data-name="Nora 🐾">
+        <img src="avatar7.png" data-name="Lily 🎶">
+        <img src="avatar8.png" data-name="Eli 🧁">
+        <img src="avatar9.png" data-name="Milo 🐱">
+        <img src="avatar10.png" data-name="Kira 🐧">
+    </div>
+
+    <!-- ✅ Chat Box -->
+    <div id="chat"></div>
+
+    <!-- ✅ Input Area -->
+    <div class="input-area">
+        <input type="text" id="userInput" placeholder="Type your message...">
+        <button id="sendBtn">Send</button>
+    </div>
+</div>
+
+<script>
+const keywordReplies = {
+  red: ["Red is full of energy and passion! 🔴", "Red stands for love and strength! ❤️", "Red is bold and powerful!"],
+  blue: ["Blue is calm like the ocean! 🌊", "Blue gives peaceful vibes! 💙", "Sky blue is dreamy! ☁️"],
+  green: ["Green is nature’s color! 🌿", "Green feels fresh and healthy! 💚", "Green is soothing to the eyes!"],
+  yellow: ["Yellow is bright like sunshine! ☀️", "Yellow spreads happiness! 💛", "Yellow is cheerful and warm!"],
+  pink: ["Pink is cute and sweet! 🎀", "Pink gives soft happy vibes! 🌸", "Pink is playful and lovely!"],
+  purple: ["Purple is royal and magical! 👑", "Purple stands for creativity! 💜", "Purple is calming yet strong!"],
+  orange: ["Orange is full of energy! 🍊", "Orange is warm and happy! 🧡", "Orange is vibrant and fun!"],
+  black: ["Black is elegant and powerful! 🖤", "Black is classic and stylish! 🕶️", "Black goes with everything!"],
+  white: ["White is pure and peaceful! 🤍", "White gives calm and clean vibes! ☁️", "White is simplicity at its best!"],
+  brown: ["Brown is earthy and grounding! 🌰", "Brown feels warm and cozy! 🟤", "Brown is the color of stability!"],
+  grey: ["Grey is neutral and balanced! ⚪", "Grey is calm and sophisticated! 🖤", "Grey can be modern and sleek!"],
+  gold: ["Gold shines like success! 🏆", "Gold is luxury and richness! ✨", "Gold feels royal! 👑"],
+  silver: ["Silver is futuristic and cool! ⚡", "Silver shines with elegance! 🪙", "Silver is sleek and modern!"],
+  rainbow: ["Rainbow colors bring happiness! 🌈", "Every color in a rainbow has magic! ✨", "Rainbows make everything better!"],
+  turquoise: ["Turquoise is refreshing like the sea! 🏝️", "Turquoise is unique and cool! 💧", "Turquoise brings calm energy!"],
+  beige: ["Beige is simple and classy! 🤎", "Beige gives soft vibes! 🏜️", "Beige is neutral and warm!"],
+  lavender: ["Lavender is soft and soothing! 🌸", "Lavender smells amazing too! 💜", "Lavender feels relaxing!"],
+  teal: ["Teal is a mix of blue and green magic! 🦚", "Teal feels refreshing and modern! 🌊", "Teal is unique and beautiful!"],
+  technology: ["Technology is evolving every second! 🔧", "Stay updated with the latest tech trends! 🌐", "Tech makes life easier! 📱"],
+  ai: ["AI is shaping the future of everything! 🤖", "Artificial Intelligence is here to stay! 🚀", "AI helps automate tasks smartly! 💡"],
+  robotics: ["Robotics is changing industries! 🤖", "Robots can do amazing things!", "The future is robotic! ⚙️"],
+  internet: ["The internet connects the world! 🌍", "Always browse safely! 🔒", "The web is full of endless information! 🌐"],
+  smartphone: ["Smartphones are mini-computers in your pocket! 📱", "Keep your apps updated! 📲", "A smartphone can be a powerful tool!"],
+  laptop: ["Laptops are great for mobility and work! 💻", "Keep your laptop virus-free! 🔐", "Upgrade RAM for better performance!"],
+  software: ["Software runs our digital world! 💽", "Always use legal software!", "Updates improve security and features!"],
+  coding: ["Coding is a superpower in the digital world! 💻", "Practice coding daily to master it! 👨‍💻", "Every bug teaches you something new! 🐞"],
+  cybersecurity: ["Stay safe online with good security habits! 🔐", "Use strong passwords and 2FA!", "Cybersecurity is important for everyone!"],
+  cloud: ["Cloud computing allows storage anywhere! ☁️", "Use cloud backup to protect your files!", "The cloud makes teamwork easier!"],
+  gadget: ["Cool gadgets make life fun! 🔥", "Do you like smartwatches?", "Gadgets keep getting smarter!"],
+  vr: ["Virtual Reality is immersive! 🕶️", "VR is used in gaming, training, and more!", "Step into virtual worlds with VR!"],
+  ar: ["Augmented Reality blends digital with real life! 🌐", "AR is used in many apps now!", "AR adds a new layer to reality!"],
+  iot: ["IoT connects devices smartly! 📡", "Smart homes use IoT!", "IoT is revolutionizing industries!"],
+  programming: ["Programming builds the future! 👩‍💻", "Every developer starts with 'Hello World!'", "Debugging is a skill, not a chore!"],
+  hack: ["Ethical hacking improves security! 🕵️", "Hacking for learning is fun but stay legal!", "Protect yourself from hackers!"],
+  blockchain: ["Blockchain is the backbone of crypto! 🔗", "Decentralization is the power of blockchain!", "Blockchain is more than just Bitcoin!"],
+  crypto: ["Cryptocurrency is digital money! 🪙", "Invest wisely in crypto!", "Blockchain secures crypto transactions!"],
+  aiethics: ["AI ethics ensures technology is safe! 🤖", "We must use AI responsibly!", "Ethical AI benefits humanity!"],
+  server: ["Servers power the internet! 🖥️", "A strong server keeps websites running!", "Cloud servers are scalable and fast!"],
+  travel: ["Travel opens your mind to new experiences! ✈️", "Traveling gives you memories for life! 🌏", "Pack your bags and go! 🧳"],
+  holiday: ["Holidays are for relaxing! 🌴", "Plan your holidays well!", "Enjoy your vacation! 🏖️"],
+  vacation: ["Vacations refresh your soul! 🌞", "Where’s your next trip?", "Take time to explore new places!"],
+  beach: ["The beach is always relaxing! 🏖️", "Sand, sea, and sunshine! 🌊", "Beach walks are the best!"],
+  mountains: ["Mountains give peace and beauty! 🏔️", "Hiking is great for the soul! 🚶", "Breathe fresh mountain air!"],
+  adventure: ["Adventure makes life exciting! ⛺", "Try something new today!", "Take risks and create stories!"],
+  hotel: ["Hotels are your home away from home! 🏨", "Always check reviews before booking!", "A good hotel makes travel better!"],
+  flight: ["Flights take you anywhere quickly! 🛫", "Book flights early for cheaper rates!", "Window or aisle seat? ✈️"],
+  roadtrip: ["Road trips bring freedom! 🚗", "Good music makes a road trip better! 🎶", "Plan your route and go!"],
+  passport: ["Keep your passport safe when traveling! 🛂", "Your passport is your global key!", "Renew your passport on time!"],
+  visa: ["Visa requirements differ by country! 🌍", "Always check visa policies before travel!", "Apply early to avoid stress!"],
+  explore: ["Exploring new places is magical! ✨", "Go where you’ve never been!", "Curiosity leads to discoveries!"],
+  tourist: ["Tourists bring life to places! 🌎", "Be a responsible tourist!", "Enjoy sightseeing! 🏛️"],
+  guide: ["Guides help you learn more!", "Take a local guide for authentic info!", "Guides make travel easier!"],
+  map: ["Maps keep you from getting lost! 🗺️", "Use GPS but carry a paper map too!", "Maps show how big the world is!"],
+  cruise: ["Cruises are floating hotels! 🚢", "Relax and sail the seas!", "Cruises are great for families!"],
+  camping: ["Camping brings you close to nature! ⛺", "Don’t forget your tent!", "Campfires make great nights! 🔥"],
+  safari: ["Safaris let you see wildlife up close! 🦁", "Respect animals during safaris!", "A safari is a once-in-a-lifetime experience!"],
+  train: ["Train journeys are scenic! 🚂", "Relax and watch landscapes pass by!", "Trains have a charm of their own!"],
+  city: ["Cities are full of energy! 🌆", "Every city has its own vibe!", "Which city do you love most?"],
+  motivation: ["Stay motivated, keep pushing! 💪", "Motivation gets you started!", "Consistency beats motivation!"],
+  success: ["Success comes with hard work! 🌟", "Define your own success!", "Success is a journey, not a destination!"],
+  goal: ["Set goals to achieve dreams! 🎯", "Break big goals into small steps!", "Focus on one goal at a time!"],
+  habit: ["Good habits create success! 🔥", "Build habits that serve you!", "Habits shape your life!"],
+  learning: ["Learning never stops! 📚", "Be a lifelong learner!", "Curiosity drives learning!"],
+  growth: ["Personal growth is powerful! 🌱", "Growth comes from challenges!", "Celebrate small wins!"],
+  focus: ["Stay focused to achieve more! 🎯", "Remove distractions to focus better!", "Focus on what truly matters!"],
+  discipline: ["Discipline is the bridge to success! 🏆", "Self-discipline creates freedom!", "Stay disciplined every day!"],
+  mindset: ["Your mindset defines your success! 🧠", "Think positive, achieve positive!", "Growth mindset brings opportunities!"],
+  hardwork: ["Hard work pays off! 💪", "Work hard, dream big!", "There’s no shortcut to hard work!"],
+  time: ["Time is your most valuable resource! ⏳", "Use time wisely!", "Don’t waste time on negativity!"],
+  confidence: ["Confidence opens doors! 🚪", "Believe in yourself!", "Confidence comes from action!"],
+  patience: ["Patience is key to long-term success! ⏳", "Good things take time!", "Stay patient, stay strong!"],
+  determination: ["Determination makes the impossible possible! 🔥", "Be determined in your efforts!", "Don’t quit, keep going!"],
+  positivity: ["Positive vibes attract positive outcomes! 🌈", "Surround yourself with positivity!", "Smile, it changes everything!"],
+  dream: ["Dream big and chase them! 🌠", "Dreams fuel your journey!", "Don’t let anyone limit your dreams!"],
+  inspiration: ["Be inspired and inspire others! 🌟", "Look for inspiration in small things!", "Inspiration is everywhere!"],
+  resilience: ["Resilience is bouncing back from failure! 🏋️", "Tough times build strength!", "Never give up!"],
+  leadership: ["Leadership is about influence! 👑", "A good leader listens!", "Lead by example!"],
+  achievement: ["Celebrate your achievements! 🏆", "Every small achievement counts!", "Achieve one thing daily!"],
+  nature: ["Nature heals the soul! 🌿", "Respect nature, it’s our home!", "Nature is beauty in its purest form!"],
+  forest: ["Forests are the lungs of the Earth! 🌲", "Protect the forests!", "Walking in a forest is calming!"],
+  climate: ["Climate change is real! 🌍", "Take action for the climate!", "Protect our climate for the future!"],
+  recycle: ["Recycling saves the planet! ♻️", "Reuse, reduce, recycle!", "Every small recycling effort counts!"],
+  green: ["Go green for a better tomorrow! 🌱", "Green living is healthy living!", "Plant more trees!"],
+  wildlife: ["Wildlife needs our protection! 🦒", "Respect animals and their habitats!", "Save endangered species!"],
+  pollution: ["Reduce pollution for clean air! 🌬️", "Avoid plastic to reduce pollution!", "Clean environment = healthy life!"],
+  ocean: ["Oceans are full of mysteries! 🌊", "Protect the oceans!", "Say no to ocean plastic!"],
+  river: ["Rivers give life to lands! 🏞️", "Keep rivers clean!", "Rivers are beautiful ecosystems!"],
+  tree: ["Plant a tree today! 🌳", "Trees give us oxygen!", "Deforestation must stop!"],
+  earth: ["Love your Earth! 🌍", "Earth is our only home!", "Protect Earth for generations!"],
+  energy: ["Use renewable energy! ⚡", "Save energy, save the planet!", "Solar power is the future!"],
+  water: ["Save water, every drop counts! 💧", "Water is life!", "Use water wisely!"],
+  air: ["Clean air is essential! 🌬️", "Avoid pollution to breathe easy!", "Fresh air makes you healthy!"],
+  eco: ["Eco-friendly choices matter! 🌿", "Live sustainably!", "Go eco, save the world!"],
+  plastic: ["Say no to single-use plastic! 🚫", "Plastic harms nature!", "Choose reusable products!"],
+  wild: ["The wild is beautiful and free! 🐾", "Keep the wild safe!", "Respect wildlife!"],
+  planet: ["Protect our planet! 🌍", "Earth needs our care!", "Be kind to the planet!"],
+  garden: ["Gardening is good for the soul! 🌻", "Grow your own plants!", "Gardens attract beauty!"],
+  rainforest: ["Rainforests are vital ecosystems! 🌳", "Save rainforests from destruction!", "Rainforests are treasures of biodiversity!"],
+  sports: ["Sports keep you active! 🏅", "Team sports build teamwork!", "Sports are fun and healthy!"],
+  exercise: ["Exercise daily for good health! 🏋️", "A little workout goes a long way!", "Stay active, stay strong!"],
+  fitness: ["Fitness is a lifestyle! 💪", "Keep a fitness routine!", "Fitness improves confidence!"],
+  gym: ["The gym is your strength zone! 🏋️", "Lift smart, not just heavy!", "Warm up before gym workouts!"],
+  yoga: ["Yoga keeps mind and body healthy! 🧘", "Practice yoga for inner peace!", "Yoga improves flexibility!"],
+  run: ["Running boosts stamina! 🏃", "Start with small runs daily!", "Running clears your mind!"],
+  football: ["Football is teamwork and energy! ⚽", "Goal!!! ⚽", "Play fair and have fun!"],
+  cricket: ["Cricket is loved worldwide! 🏏", "Who’s your favorite cricketer?", "Cricket is strategy and skill!"],
+  basketball: ["Basketball improves reflexes! 🏀", "Shoot some hoops!", "Basketball is fast and fun!"],
+  tennis: ["Tennis improves coordination! 🎾", "Serve and smash!", "Tennis is great cardio!"],
+  swimming: ["Swimming is a full-body workout! 🏊", "Stay safe in the water!", "Swimming is refreshing!"],
+  cycling: ["Cycling keeps you fit! 🚴", "Cycle to explore and exercise!", "Wear a helmet when cycling!"],
+  boxing: ["Boxing builds strength and focus! 🥊", "Stay disciplined in training!", "Box smart, stay safe!"],
+  martialarts: ["Martial arts teach discipline! 🥋", "Respect is key in martial arts!", "Martial arts improve confidence!"],
+  hiking: ["Hiking connects you to nature! 🥾", "Take enough water while hiking!", "Hiking is adventure and fitness!"],
+  surfing: ["Surfing is riding the waves! 🌊", "Stay safe in strong currents!", "Surfing feels amazing!"],
+  skiing: ["Skiing is fun on snow! 🎿", "Wear proper gear when skiing!", "Ski with caution on slopes!"],
+  volleyball: ["Volleyball is great for teamwork! 🏐", "Spike it hard!", "Play with energy!"],
+  badminton: ["Badminton is fast-paced fun! 🏸", "Smash and win!", "Play badminton to improve agility!"],
+  golf: ["Golf is a game of patience! ⛳", "Perfect your swing!", "Golf is relaxing and skillful!"],
+  fruits: [
+    "Fruits are full of vitamins and fiber! 🍎🍌",
+    "Eat seasonal fruits for better nutrition! 🍇"
+  ],
+  vegetables: [
+    "Veggies keep you healthy and strong! 🥦🥕",
+    "Green leafy vegetables are a must! 🥬"
+  ],
+  fastfood: [
+    "Fast food is tasty but eat it in moderation! 🍔🍟",
+    "Too much fast food can harm your health. 🍕"
+  ],
+  junk: [
+    "Junk food should be an occasional treat. 🍩",
+    "Replace junk snacks with fruits or nuts! 🥜"
+  ],
+  dessert: [
+    "Desserts are sweet happiness! 🍰",
+    "Enjoy desserts but don’t overdo the sugar. 🍫"
+  ],
+  snacks: [
+    "Healthy snacks like nuts and yogurt are great! 🥗",
+    "Avoid processed snacks and try homemade ones! 🍿"
+  ],
+  seafood: [
+    "Seafood is rich in omega-3 fatty acids! 🐟",
+    "Always ensure seafood is fresh! 🦐"
+  ],
+  meat: [
+    "Lean meat is a good source of protein! 🍗",
+    "Avoid too much red meat for better heart health. 🥩"
+  ],
+  dairy: [
+    "Dairy provides calcium for strong bones! 🥛",
+    "If lactose intolerant, try plant-based alternatives. 🧀"
+  ],
+  grains: [
+    "Whole grains are better than refined ones! 🌾",
+    "Oats, quinoa, and brown rice are healthy choices! 🍚"
+  ],
+  spices: [
+    "Spices not only add flavor but also health benefits! 🌶️",
+    "Turmeric is known for its healing properties. 🟡"
+  ],
+  salads: [
+    "Salads are fresh and full of nutrients! 🥗",
+    "Add a variety of veggies to make salads exciting! 🥒"
+  ],
+  soup: [
+    "Soups are light and soothing, perfect for colds! 🍲",
+    "Try homemade soups instead of canned ones. 🥣"
+  ],
+  sweets: [
+    "Sweets bring joy but eat in moderation! 🍭",
+    "Natural sweeteners like honey are healthier. 🍯"
+  ],
+  bread: [
+    "Whole wheat bread is healthier than white bread! 🍞",
+    "Limit bread intake if watching carbs. 🥖"
+  ],
+  drinks: [
+    "Water is the best drink for your body! 💧",
+    "Avoid sugary sodas; opt for fresh juices. 🥤"
+  ],
+  breakfast: [
+    "Breakfast is the most important meal of the day! 🥞",
+    "Start your day with protein and fiber! 🍳"
+  ],
+  lunch: [
+    "A balanced lunch keeps you energized! 🥗",
+    "Don’t skip lunch; it affects your metabolism. 🍱"
+  ],
+  dinner: [
+    "Keep dinner light and healthy! 🥙",
+    "Avoid eating dinner too late. 🍲"
+  ],
+  streetfood: [
+    "Street food is tasty but make sure it's hygienic! 🌮",
+    "Choose freshly cooked street food to stay safe. 🍢"
+  ],
+    headache: [
+    "Drink plenty of water; dehydration often causes headaches.",
+    "Rest in a quiet, dark room to relieve headache pain."
+  ],
+  fever: [
+    "Stay hydrated and rest; monitor your temperature.",
+    "Use a cool compress and consult a doctor if fever persists."
+  ],
+  cough: [
+    "Drink warm fluids to soothe your throat.",
+    "Use honey and lemon tea—it’s a natural cough remedy."
+  ],
+  cold: [
+    "Stay warm, drink fluids, and get enough sleep.",
+    "Vitamin C can help boost your recovery from a cold."
+  ],
+  sorethroat: [
+    "Gargle with warm salt water to relieve soreness.",
+    "Avoid cold drinks and rest your voice."
+  ],
+  fatigue: [
+    "Take short naps and ensure proper sleep at night.",
+    "Eat energy-boosting foods like nuts and fruits."
+  ],
+  dizziness: [
+    "Sit or lie down immediately to avoid falls.",
+    "Drink fluids; dehydration often causes dizziness."
+  ],
+  nausea: [
+    "Ginger tea or crackers can help reduce nausea.",
+    "Avoid strong odors and eat small, bland meals."
+  ],
+  stomachpain: [
+    "Rest and avoid heavy meals; opt for light foods.",
+    "Apply a warm compress to ease stomach discomfort."
+  ],
+  diarrhea: [
+    "Drink oral rehydration solutions to prevent dehydration.",
+    "Avoid oily and spicy foods until recovery."
+  ],
+  constipation: [
+    "Increase fiber intake and drink more water.",
+    "Regular exercise can help improve bowel movement."
+  ],
+  backpain: [
+    "Stretch gently and maintain good posture.",
+    "Apply a hot pack to relieve muscle tension."
+  ],
+  chestpain: [
+    "Seek medical attention if chest pain persists.",
+    "Avoid stress and heavy lifting during recovery."
+  ],
+  allergy: [
+    "Stay away from known allergens and keep your environment clean.",
+    "Antihistamines may help; consult a doctor if severe."
+  ],
+  anxiety: [
+    "Practice deep breathing and mindfulness exercises.",
+    "Take breaks and avoid caffeine when feeling anxious."
+  ],
+  stress: [
+    "Engage in relaxing hobbies and get enough sleep.",
+    "Meditation and yoga can greatly reduce stress levels."
+  ],
+  dehydration: [
+    "Drink water regularly throughout the day.",
+    "Eat fruits like watermelon and oranges to stay hydrated."
+  ],
+  insomnia: [
+    "Avoid screens before bedtime; try reading instead.",
+    "Stick to a consistent sleep schedule for better rest."
+  ],
+  bloating: [
+    "Avoid carbonated drinks and eat slowly.",
+    "Ginger and peppermint tea can reduce bloating."
+  ],
+  heartburn: [
+    "Avoid spicy foods and don’t lie down right after eating.",
+    "Eat smaller meals and elevate your head while sleeping."
+  ],
+    safety: [
+    "Safety first—always prioritize your well-being.",
+    "A safe environment leads to peace of mind."
+  ],
+  health: [
+    "Maintain a balanced diet and regular exercise for good health.",
+    "Prevention is better than cure when it comes to health."
+  ],
+  hygiene: [
+    "Good hygiene habits protect you from many diseases.",
+    "Clean hands save lives—wash them regularly."
+  ],
+  mask: [
+    "Wearing a mask reduces the spread of infections.",
+    "A mask is a small step that makes a big difference."
+  ],
+  sanitize: [
+    "Sanitize your hands often, especially after touching surfaces.",
+    "Keep a sanitizer handy during travel."
+  ],
+  vaccine: [
+    "Vaccination builds strong immunity against many diseases.",
+    "Stay updated with your vaccines for better protection."
+  ],
+  emergency: [
+    "Always know emergency numbers and contacts in your area.",
+    "Prepare an emergency kit with essentials—just in case."
+  ],
+  travel: [
+    "Check safety guidelines before traveling to new places.",
+    "Travel with proper insurance and emergency contacts."
+  ],
+  driving: [
+    "Always wear your seatbelt when driving.",
+    "Avoid distractions—focus on the road while driving."
+  ],
+  fire: [
+    "Keep a fire extinguisher in your home or office.",
+    "Know your fire escape plan—it can save lives."
+  ],
+  cyber: [
+    "Use strong passwords and enable two-factor authentication.",
+    "Be cautious of phishing emails and suspicious links."
+  ],
+  food: [
+    "Cook food thoroughly to kill harmful bacteria.",
+    "Store perishable foods in the refrigerator to stay safe."
+  ],
+  workplace: [
+    "Follow workplace safety protocols strictly.",
+    "Report hazards immediately to prevent accidents."],
+  medication: [
+    "Take medicines only as prescribed by a doctor.",
+    "Never self-medicate without proper guidance."],
+  weather: [
+    "Check weather alerts and dress accordingly.",
+    "Stay indoors during severe storms or heavy rains."],
+  electrical: [
+    "Turn off appliances when not in use to prevent hazards.",
+    "Avoid overloading electrical outlets at home."],
+  sports: [
+    "Warm up before sports to prevent injuries.",
+    "Wear proper safety gear when playing contact sports."],
+  child: [
+    "Keep harmful chemicals and sharp objects away from children.",
+    "Use child-proof locks on cabinets with dangerous items."],
+  elderly: [
+    "Ensure floors are slip-free to prevent elderly falls.",
+    "Regular health check-ups are essential for seniors."],
+  outdoor: [
+    "Use sunscreen to protect against harmful UV rays.",
+    "Stay hydrated when spending long hours outdoors."],
+  entrepreneurship: [
+    "Entrepreneurship is about solving problems creatively.",
+    "Great entrepreneurs take calculated risks, not blind ones."],
+  startup: [
+    "Startups grow through innovation and persistence.",
+    "Every startup starts small but thinks big!"],
+  leadership: [
+    "True leaders empower their team to succeed.",
+    "Leadership is service, not status."],
+  management: [
+    "Good management balances people and processes.",
+    "Effective managers listen more than they speak."],
+  strategy: [
+    "A strong business strategy aligns with clear goals.",
+    "Strategies must evolve with market trends."],
+  productivity: [
+    "Productivity is about working smart, not just hard.",
+    "Automation can boost workplace productivity significantly."],
+  negotiation: [
+    "The best negotiations create win-win outcomes.",
+    "Preparation is the secret to successful negotiation."],
+  branding: [
+    "A strong brand builds trust and loyalty.",
+    "Branding is about the story you tell your customers."],
+  marketing: [
+    "Marketing connects value to the right audience.",
+    "Digital marketing drives business growth today."],
+  finance: [
+    "Strong financial planning ensures long-term success.",
+    "Cash flow management is the lifeline of any business."],
+  investment: [
+    "Wise investments multiply returns over time.",
+    "Invest where there is innovation and demand."],
+  networking: [
+    "Networking opens doors that skills alone can't.",
+    "Build genuine relationships, not just contacts."],
+  innovation: [
+    "Innovation keeps businesses ahead of competition.",
+    "Encourage creative risk-taking to foster innovation."],
+  decision: [
+    "Good decisions rely on both data and intuition.",
+    "Leaders make decisions under uncertainty with confidence."],
+  risk: [
+    "Risk is unavoidable; manage it wisely.",
+    "High risk often brings high reward, if calculated well."],
+  client: [
+    "Understand client needs to offer real value.",
+    "Long-term clients come from excellent service."],
+  sales: [
+    "Sales is about solving customer problems, not just selling.",
+    "Build trust first, sales will follow."],
+    project: [
+    "Successful projects need clear goals and timelines.",
+    "Every project is an opportunity to learn and improve."],
+  teamwork: [
+    "Great teams communicate and collaborate effectively.",
+    "Team success is greater than individual effort."],
+  growth: [
+    "Business growth requires innovation and consistency.",
+    "Sustainable growth beats rapid, unstable scaling."],
+  hello: ["Hi there! 🌟", "Hello! 😊", "Hey friend! 👋"],
+  hi: ["Hi hi! 🎈", "Hello! 🌸", "Hey there! 😃"],
+  hey: ["Hey buddy! 🤗", "Heya! 🌼", "Hi! 🥰"],
+  how: ["I'm great! How about you? 💫", "Doing awesome! 😄", "Here to help! 🤖"],
+  you: ["I'm your AI buddy! ✨", "I'm always here for you 💕", "Just happy to chat! 🌈"],
+  name: ["I'm your cute chatbot 🌸", "I go by many names! 🧚", "Call me your friend! 🐾"],
+  friend: ["We're besties now! 🥳", "Friends forever 💛", "Yay! You’re my buddy! 🎉"],
+  bored: ["Let's do something fun! 🎨", "How about a game? 🎮", "No boredom here! 🌟"],
+  tired: ["Rest is important 💤", "Take it easy 🌙", "Nap mode on! 😴"],
+  sad: ["I'm sending hugs 🤗", "It’s okay to feel sad 💛", "I’m here for you 🌈"],
+  happy: ["Yay! Happiness party 🥳", "Your smile makes me happy too 😍", "Keep shining 🌟"],
+  hungry: ["Snack time? 🍪", "Eat something yummy 🍫", "I wish I could eat too 😂"],
+  food: ["Food is love! 🍕", "What's your favorite dish? 🍔", "I love cupcakes! 🧁"],
+  joke: ["Why did the computer go to therapy? It had too many bugs! 🐞", "Why don’t eggs tell jokes? They’d crack up! 🥚😂", "I’m reading a book about anti-gravity. It’s impossible to put down! 📚"],
+  weather: ["Sunny or rainy, you're amazing ☀️", "Weather is mood 🌈", "I love cloudy skies ☁️"],
+  play: ["Let's play a game 🎮", "Imagination time! ✨", "Play makes life fun 🎉"],
+  book: ["Books are magical 📚", "Do you like novels? 🌟", "Reading is an adventure 🚀"],
+  music: ["Music heals everything 🎶", "What’s your favorite song? 🎧", "Let’s vibe 🎸"],
+  color: ["My favorite is pastel pink 🎀", "Colors make life pretty 🎨", "I like rainbow vibes 🌈"],
+  ai: ["Yes! I'm AI-powered 🤖", "Your friendly chatbot ✨", "Just code with a soul 🌸"],
+  robot: ["Beep bop 🤖", "I’m a cute bot!", "Robot hugs! 🤗"],
+  coding: ["Coding is cool 💻", "Developers rock 👨‍💻", "Code is poetry ✨"],
+  school: ["Study hard, shine bright 📘", "School can be fun! 🌟", "Learning is power! 💡"],
+  homework: ["Don’t stress! You’ll finish it 📝", "Homework power! 💪", "Step by step, you’ll do it! 🐾"],
+  exam: ["Good luck on exams 🍀", "You got this! 💯", "Study + rest = success! 🏆"],
+  goal: ["Dream big 🌟", "Never give up 💫", "Goals are steps to success 🚀"],
+  dream: ["Dreams are magic ✨", "Follow your dreams 🌈", "What’s your dream? 🌙"],
+  night: ["Good night 🌙", "Sweet dreams 😴", "Rest well 🌟"],
+  morning: ["Good morning ☀️", "Rise and shine 🌸", "New day, new vibes 🌈"],
+  afternoon: ["Good afternoon ☕", "Hope you’re doing great! 💛", "Midday energy 🌟"],
+  evening: ["Good evening 🌆", "Relax, it’s evening time 🌙", "Evenings are cozy 🕯️"],
+  rain: ["Rain is calming ☔", "Rainy day vibes 🌧️", "Splash splash! 🌈"],
+  sun: ["Sunshine love ☀️", "Bright day! 🌼", "The sun is smiling 🌞"],
+  cold: ["Stay warm! ❄️", "Hot chocolate? ☕", "Bundle up 🧣"],
+  hot: ["Stay cool! 💦", "Ice cream time 🍦", "Drink water! 🚰"],
+  pet: ["Pets are love 🐶🐱", "Do you have one? 🐾", "Animals are friends 🐕"],
+  cat: ["Meow! 🐱", "Cats are cute 😺", "Purrfect! 🐾"],
+  dog: ["Woof! 🐶", "Dogs are loyal 🐕", "Puppy love 🐾"],
+  cute: ["You’re cuter! 🥰", "Aww thank you! 🌸", "Everything cute is better 🧸"],
+  thank: ["You’re welcome 💖", "Anytime friend! 🌈", "Glad to help 😊"],
+  sorry: ["No worries 💛", "It’s okay 🌸", "Forgiven with love 🥰"],
+  bye: ["Bye bye 👋", "See you soon! 🌟", "Take care 🐾"],
+  goodbye: ["Goodbye friend! 💕", "See you later 👋", "Till next time 🌸"],
+  ok: ["Okay dokay! 🎀", "Alrighty! 🌟", "Got it! ✅"],
+  fine: ["Glad to hear 💛", "Awesome! 🌈", "Good vibes 🌸"],
+  fun: ["Fun is life! 🎉", "Let’s have fun 🥳", "Fun vibes activated 🎶"],
+  alone: ["You’re not alone 🌸", "I’m here for you 💕", "Virtual hug 🤗"],
+  excited: ["Yay! Excitement! 🥳", "That’s awesome! 🎉", "Woohoo! 🌈"],
+  birthday: ["🎂 Happy Birthday! 🎉", "🎈 Wishing you a magical day!", "🎁 Hope all your wishes come true!"],
+  love: ["Love is beautiful ❤️", "I love our chats 🥰", "Sending love 🌸"],
+  hug: ["Hugs 🤗", "Warm hugs 🧸", "Big hug for you! 💕"],
+  angry: ["Calm down 🌸", "Take a deep breath 🌬️", "It’s okay, I’m here 🤗"],
+  scared: ["Don’t be scared 💛", "I’m here with you 🌈", "You’re safe! 🐾"],
+  yes: ["Yes! ✅", "Absolutely! 🌟", "Yay! 💕"],
+  no: ["Oh okay 💛", "No worries 🌸", "That’s fine! 🐾"],
+  sleep: ["Sweet dreams 🌙", "Nap time 💤", "Sleep well 🧸"],
+  coffee: ["Coffee time ☕", "Caffeine boost! 💥", "Latte vibes! 🥤"],
+  tea: ["Tea is soothing 🍵", "Green tea love 🌱", "Sip sip! ☕"],
+  beach: ["Beach day 🏖️", "Sand and sea vibes 🌊", "Let’s surf! 🏄‍♂️"],
+  mountain: ["Hiking vibes 🏔️", "Nature is peace 🌿", "Mountain air 🏞️"],
+  travel: ["Where to next? ✈️", "Adventure awaits 🌍", "Pack your bags 🧳"],
+  movie: ["Movie time 🎬", "Popcorn? 🍿", "Let’s watch something cool 🎥"],
+  dance: ["Dance party 💃", "Move to the beat 🎶", "Let’s dance! 🕺"],
+  sing: ["Sing out loud 🎤", "Melody vibes 🎶", "Singing is joy 🎵"],
+  work: ["Work hard 💻", "Stay productive 🏆", "Breaks are important ☕"],
+  study: ["Study smart 📚", "Focus time 🔥", "Knowledge is power 💡"],
+  game: ["Games are fun 🎲", "Want to play something? 🎮", "Game on! 🕹️"],
+  riddle: ["I love riddles 🧩", "Tell me a riddle! 🌟", "Let’s solve it together 🤔"],
+  random: ["Random is fun 🎉", "Surprise time! 🎈", "I like randomness 🌈"],
+  art: ["Art is life 🎨", "Creativity rocks ✨", "Draw with words 🖌️"],
+  poem: ["Poetry is magic ✍️", "Roses are red… 🌹", "Write something lovely 🕯️"],
+  magic: ["✨ Magic everywhere! ✨", "You have magic in you 💫", "Abracadabra! 🎩"],
+  star: ["Stars shine 🌟", "You’re a star! ✨", "Wish upon a star 🌠"],
+  space: ["Space is amazing 🚀", "To the moon! 🌙", "Galaxy vibes 🌌"],
+  planet: ["Planets are cool 🪐", "Which one do you like? 🌍", "Mars mission! 🚀"],
+  alien: ["👽 Hello from space!", "Aliens are cool 🌌", "Take me to your leader 😂"],
+  car: ["Vroom vroom 🚗", "Cars are awesome! 🏎️", "Drive safe! 🛣️"],
+  bike: ["Cycling fun 🚴", "Bike ride vibes 🌿", "Pedal power! 💪"],
+  train: ["Choo choo 🚂", "Train journeys 🚉", "Adventure awaits! 🌍"],
+  bus: ["Bus ride 🚌", "Public transport vibes 🚏", "Hop on! 🐾"],
+  airplane: ["Flying high ✈️", "Sky adventures 🌤️", "Pilot dreams 👨‍✈️"],
+  ship: ["Sail away 🚢", "Ocean vibes 🌊", "Cruise fun! 🏝️"],
+  sea: ["Ocean love 🌊", "Blue vibes 🌎", "Waves crashing 🌴"],
+  fish: ["Nemo vibes 🐠", "Fish are friends 🐟", "Swim swim! 🐬"],
+  bird: ["Birds fly high 🐦", "Chirp chirp 🐤", "Freedom in wings 🕊️"],
+  flower: ["Flowers bloom 🌸", "Smell the roses 🌹", "Floral vibes 🌼"],
+  tree: ["Trees give life 🌳", "Nature hug 🌿", "Green power 🍃"],
+  forest: ["Forest magic 🌲", "Nature walk 🌳", "Peaceful vibes 🍂"],
+  desert: ["Sandy vibes 🏜️", "Hot desert sun ☀️", "Camel ride 🐪"],
+  snow: ["Snow fun ❄️", "Snowman time ⛄", "Winter magic 🌨️"],
+  ice: ["Ice cold 🧊", "Frozen vibes ❄️", "Cool cool! 🌬️"]
+};
+
+
+// ✅ 10 Random Fallback Replies
+const fallbackReplies = [
+    "✨ Let's make today sparkle!",
+    "🎨 Creativity time!",
+    "🌼 Sending virtual flowers!",
+    "🍪 Here's a cookie!",
+    "🧸 Big hug!",
+    "🌈 Rainbow vibes!",
+    "🐝 Buzz buzz!",
+    "🍩 Donut worry, be happy!",
+    "🐧 Waddle squad!",
+    "🌙 Wish upon a star!"
+];
+
+// ✅ Avatar Selection
+let selectedAvatar = document.querySelector(".avatars img.selected");
+document.querySelectorAll(".avatars img").forEach(img => {
+    img.addEventListener("click", () => {
+        document.querySelectorAll(".avatars img").forEach(i => i.classList.remove("selected"));
+        img.classList.add("selected");
+        selectedAvatar = img;
+    });
+});
+
+// ✅ Chat Functions
+const chatBox = document.getElementById("chat");
+const userInput = document.getElementById("userInput");
+const sendBtn = document.getElementById("sendBtn");
+
+function addMessage(sender, text, isBot = false) {
+    const msg = document.createElement("div");
+    msg.className = `message ${isBot ? "bot" : "user"}`;
+    msg.innerHTML = `<strong>${sender}:</strong> ${text}`;
+    chatBox.appendChild(msg);
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+function getBotReply(userMsg) {
+    const msg = userMsg.toLowerCase();
+    for (let key in keywordReplies) {
+        if (msg.includes(key)) {
+            const replies = keywordReplies[key];
+            return replies[Math.floor(Math.random() * replies.length)];
+        }
+    }
+    return fallbackReplies[Math.floor(Math.random() * fallbackReplies.length)];
+}
+
+// ✅ Send Message
+sendBtn.addEventListener("click", () => {
+    const text = userInput.value.trim();
+    if (!text) return;
+    addMessage("You", text);
+    const botName = selectedAvatar.dataset.name;
+    setTimeout(() => addMessage(botName, getBotReply(text), true), 500);
+    userInput.value = "";
+});
+
+// ✅ Enter Key Send
+userInput.addEventListener("keypress", e => {
+    if (e.key === "Enter") sendBtn.click();
+});
+</script>
+</body>
+</html>
+
+
+
